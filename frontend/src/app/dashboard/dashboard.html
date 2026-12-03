@@ -1,0 +1,64 @@
+<div class="dashboard">
+  <aside class="sidebar">
+    <h2 class="brand">Career Intelligence</h2>
+
+    <nav aria-label="Main navigation">
+      <a class="active" routerLink="/dashboard">Home</a>
+      <a routerLink="/profile">Profile</a>
+      <a routerLink="/jobs">Jobs</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">CANDIDATE DASHBOARD</p>
+        <h1>Find your next opportunity</h1>
+      </div>
+
+      <label class="location-picker">
+        <span>Location</span>
+        <select>
+          <option value="">All locations</option>
+          <option value="remote">Remote</option>
+          <option value="new-york">New York</option>
+          <option value="london">London</option>
+        </select>
+      </label>
+    </header>
+
+    <section class="upload-card">
+      <div>
+        <h2>Match your resume to a job</h2>
+        <p>Upload a PDF or DOCX resume to get started.</p>
+      </div>
+
+      <label class="upload-button">
+        Choose resume
+        <input
+  type="file"
+  accept=".pdf,.docx"
+  (change)="onFileSelected($event)"
+/>
+
+<button
+  type="button"
+  (click)="uploadResume()"
+  [disabled]="!selectedFile || uploading"
+>
+  {{ uploading ? 'Uploading…' : 'Upload resume' }}
+</button>
+
+<p *ngIf="uploadMessage" role="status">{{ uploadMessage }}</p>
+<p *ngIf="uploadError" role="alert">{{ uploadError }}</p>
+      </label>
+    </section>
+
+    <section class="empty-state">
+     
+      <p>Upload a resume to see how your skills align with job requirements.</p>
+      <app-matching></app-matching>
+
+    </section>
+  </main>
+</div>

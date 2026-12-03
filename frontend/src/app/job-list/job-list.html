@@ -1,0 +1,23 @@
+<h2>Uploaded Job Descriptions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Job Title</th>
+      <th>Company</th>
+      <th>Uploaded Date</th>
+      <th>Extracted Skills</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr *ngFor="let job of jobDescriptions">
+      <td>{{ job.title }}</td>
+      <td>{{ job.company_name }}</td>
+      <td>{{ job.uploaded_at | date }}</td>
+      <td>
+        {{ job.extracted_text }}
+      </td>
+    </tr>
+  </tbody>
+</table>

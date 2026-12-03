@@ -1,0 +1,328 @@
+
+<div class="career-dashboard">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="brand">
+      <div class="brand-icon">CI</div>
+      <div>
+        <h1>Career Intelligence</h1>
+        <p>AI-powered career matching platform</p>
+      </div>
+    </div>
+
+    <div class="system-status">
+      <span class="status-dot"></span>
+      System Online
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="eyebrow">INTELLIGENT CAREER ANALYTICS</span>
+
+      <h2>
+        Find your next
+        <span>career opportunity.</span>
+      </h2>
+
+      <p>
+        Analyze your resume against job descriptions.
+        Discover skill gaps and understand your job compatibility.
+      </p>
+    </div>
+
+    <div class="hero-decoration">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit-center">AI</div>
+    </div>
+  </section>
+
+  <!-- Selection Section -->
+  <section class="selection-section">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">MATCH CONFIGURATION</span>
+        <h2>Build your analysis</h2>
+        <p>Select your resume and target job description.</p>
+      </div>
+
+      <span class="step-label">01 / CONFIGURE</span>
+    </div>
+
+    <div class="selection-grid">
+
+      <!-- Resume Selection -->
+      <div class="selection-card">
+
+        <div class="card-icon resume-icon">CV</div>
+
+        <span class="field-label">CANDIDATE RESUME</span>
+
+        <h3>Select your resume</h3>
+
+        <p>Choose an uploaded resume to analyze.</p>
+
+        <select
+          [(ngModel)]="resumeId"
+          (ngModelChange)="matchResult = null"
+          [disabled]="loadingData">
+
+          <option [ngValue]="null">
+            Select a resume
+          </option>
+
+          @for (resume of resumes; track resume.id) {
+            <option [ngValue]="resume.id">
+              {{ getResumeName(resume.file) }}
+            </option>
+          }
+
+        </select>
+
+        <div class="selection-meta">
+          {{ resumes.length }} resume(s) available
+        </div>
+
+      </div>
+
+      <!-- JD Selection -->
+      <div class="selection-card">
+
+        <div class="card-icon job-icon">JD</div>
+
+        <span class="field-label">TARGET OPPORTUNITY</span>
+
+        <h3>Select job description</h3>
+
+        <p>Choose the role you want to compare against.</p>
+
+        <select
+          [(ngModel)]="jobDescriptionId"
+          (ngModelChange)="matchResult = null"
+          [disabled]="loadingData">
+
+          <option [ngValue]="null">
+            Select a job description
+          </option>
+
+          @for (job of jobDescriptions; track job.id) {
+            <option [ngValue]="job.id">
+              {{ job.title }} — {{ job.company_name }}
+            </option>
+          }
+
+        </select>
+
+        <div class="selection-meta">
+          {{ jobDescriptions.length }} job(s) available
+        </div>
+
+      </div>
+
+    </div>
+
+    @if (loadingData) {
+      <div class="loading-message">
+        Loading resumes and job descriptions...
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <button
+      class="analyze-button"
+      (click)="analyzeMatch()"
+      [disabled]="loading || loadingData || !resumeId || !jobDescriptionId">
+
+      @if (loading) {
+        <span class="spinner"></span>
+        Analyzing your profile...
+      } @else {
+        <span>✦</span>
+        Analyze Match
+        <span class="button-arrow">→</span>
+      }
+
+    </button>
+
+  </section>
+
+  <!-- Matching Results -->
+  @if (matchResult) {
+
+    <section class="results-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ANALYSIS COMPLETE</span>
+          <h2>Your compatibility report</h2>
+          <p>
+            {{ matchResult.job_title }} ·
+            {{ matchResult.company_name }}
+          </p>
+        </div>
+
+        <span class="result-status">Analysis Complete</span>
+      </div>
+
+      <!-- Score -->
+      <div class="score-card" [ngClass]="getScoreClass()">
+
+        <div class="score-info">
+          <span class="field-label">SKILL COMPATIBILITY</span>
+
+          <h3>Resume Match Score</h3>
+
+          <p>
+            Based on the overlap between your resume skills
+            and the job requirements.
+          </p>
+        </div>
+
+        <div class="score-value">
+          <strong>{{ matchResult.match_percentage }}%</strong>
+          <span>Skill Match</span>
+          <div class="experience-card">
+
+  <h3>Experience Alignment</h3>
+
+  <div class="experience-details">
+
+    <div>
+      <span>Candidate Experience</span>
+      <strong>
+        {{ matchResult.candidate_experience }} Years
+      </strong>
+    </div>
+
+    <div>
+      <span>Required Experience</span>
+      <strong>
+        {{ matchResult.required_experience }} Years
+      </strong>
+    </div>
+
+  </div>
+
+  @if (matchResult.experience_match === true) {
+    <p class="experience-success">
+      ✓ Experience requirement satisfied
+    </p>
+  } @else if (matchResult.experience_match === false) {
+    <p class="experience-warning">
+      Experience requirement not satisfied
+    </p>
+  } @else {
+    <p>Experience requirement not specified.</p>
+  }
+
+</div>
+        </div>
+
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <span class="stat-number">
+            {{ matchResult.total_required_skills }}
+          </span>
+          <span class="stat-label">Required Skills</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-number">
+            {{ matchResult.total_matching_skills }}
+          </span>
+          <span class="stat-label">Matching Skills</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-number">
+            {{ matchResult.missing_skills.length }}
+          </span>
+          <span class="stat-label">Missing Skills</span>
+        </div>
+
+      </div>
+
+      <!-- Skills -->
+      <div class="skills-grid">
+
+        <div class="skills-card matching-card">
+
+          <div class="skills-heading">
+            <div>
+              <span class="field-label">YOUR STRENGTHS</span>
+              <h3>Matching Skills</h3>
+            </div>
+
+            <span class="skill-count">
+              {{ matchResult.matching_skills.length }}
+            </span>
+          </div>
+
+          <div class="skill-tags">
+            @for (
+              skill of matchResult.matching_skills;
+              track skill
+            ) {
+              <span class="skill-tag matched">
+                <span>✓</span> {{ skill }}
+              </span>
+            } @empty {
+              <p>No matching skills found.</p>
+            }
+          </div>
+
+        </div>
+
+        <div class="skills-card missing-card">
+
+          <div class="skills-heading">
+            <div>
+              <span class="field-label">GROWTH OPPORTUNITIES</span>
+              <h3>Missing Skills</h3>
+            </div>
+
+            <span class="skill-count">
+              {{ matchResult.missing_skills.length }}
+            </span>
+          </div>
+
+          <div class="skill-tags">
+            @for (
+              skill of matchResult.missing_skills;
+              track skill
+            ) {
+              <span class="skill-tag missing">
+                <span>+</span> {{ skill }}
+              </span>
+            } @empty {
+              <p>No missing skills identified.</p>
+            }
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="report-footer">
+        <span>Career Intelligence Analysis</span>
+        <span>Skill-based matching · Rule-based engine</span>
+      </div>
+
+    </section>
+
+  }
+
+</div>

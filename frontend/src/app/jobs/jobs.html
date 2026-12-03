@@ -1,0 +1,48 @@
+<section class="jobs-page">
+  <h1>Find jobs</h1>
+
+  <form (ngSubmit)="loadJobs()" class="job-search">
+    <label for="location">Location</label>
+    <input
+      id="location"
+      name="location"
+      [(ngModel)]="location"
+      placeholder="Enter a city or region"
+    />
+    <button type="submit">Search</button>
+  </form>
+
+  <p *ngIf="loading">Loading jobs…</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="!loading && !errorMessage && jobs.length === 0">
+    No active jobs found.
+  </p>
+
+  <article *ngFor="let job of jobs" class="job-card">
+    <h2>{{ job.title }}</h2>
+    <p>{{ job.company }} · {{ job.location }}</p>
+    <p>{{ job.description }}</p>
+
+    <div *ngIf="job.required_skills?.length">
+      <strong>Required skills:</strong>
+      <span *ngFor="let skill of job.required_skills" class="skill">
+        {{ skill }}
+      </span>
+    </div>
+    <div *ngIf="matchResults[job.id] as result">
+  <p>Match: {{ result.match_percentage }}%</p>
+  <p>Matched skills: {{ result.matched_skills.join(', ') || 'None' }}</p>
+  <p>Missing skills: {{ result.missing_skills.join(', ') || 'None' }}</p>
+</div>
+  <button
+  type="button"
+  (click)="matchJob(job)"
+  [disabled]="matchingJobId === job.id"
+>
+  {{ matchingJobId === job.id ? 'Matching…' : 'Match my resume' }}
+</button>
+  </article>
+
+
+
+</section>
